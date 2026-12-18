@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" id="themeColorMeta" content="#0f172a" />
+  <title>FindIt</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Cline x1='38' y1='38' x2='49' y2='49' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-focus: #2563eb;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-subtle: #0e1628;
+      --surface-hover: #1e293b;
+      --border: #24324f;
+      --border-focus: #60a5fa;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --nav-bg: rgba(19, 28, 49, 0.94);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 96px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Full-Bleed Integrated Header Banner */
+    .app-header {
+      position: relative;
+      width: 100%;
+      background:
+        linear-gradient(105deg, rgba(15, 23, 42, 0.82) 0%, rgba(29, 78, 216, 0.52) 60%, rgba(15, 23, 42, 0.65) 100%),
+        url('HeaderImage_2.jpg') center / cover no-repeat;
+      background-color: #1e3a8a;
+      color: #ffffff;
+      padding: max(22px, env(safe-area-inset-top)) 16px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo svg {
+      width: 22px;
+      height: 22px;
+      stroke: #ffffff;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-text span {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search Bar */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 54px 14px 44px;
+      border-radius: var(--radius);
+      font-size: 0.96rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .mic-btn-inline {
+      position: absolute;
+      right: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .mic-btn-inline:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mic-btn-inline.listening,
+    .btn-voice.listening {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    /* Voice Status Banner */
+    .voice-status {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      color: var(--accent);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .voice-status.visible {
+      display: block;
+    }
+
+    /* Home Live Search Results */
+    .home-results {
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .home-results.visible {
+      display: block;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .clear-search-link {
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Form Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card input[type="text"] {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    .card input[type="text"]:focus {
+      background: var(--surface);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-voice {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-voice:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Item List */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .item-card:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: var(--shadow-md);
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-wrap: break-word;
+      color: var(--text);
+    }
+
+    .item-location {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .spot-pill {
+      color: var(--text-secondary);
+      font-weight: 600;
+      background: var(--surface-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .icon-btn.speak:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .icon-btn.delete:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .quick-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+
+    .quick-summary:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .quick-summary strong {
+      color: var(--text);
+    }
+
+    .quick-summary span.arrow {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Settings View */
+    .settings-group-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 8px 4px 8px;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .setting-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* 3-Tab Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 540px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Bleed Integrated Header with HeaderImage_2.jpg Background -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FindIt</h1>
+          <span>Your safe-place tracker</span>
+        </div>
+      </div>
+      <span class="badge" id="itemCount">0 items</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- HOME VIEW: Clean Ask + Log -->
+    <section id="homeView" class="view-section active">
+      <div class="search-box">
+        <span class="search-icon-left" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Where did I put... (or tap mic)"
+          autocomplete="off"
+        />
+        <button type="button" class="mic-btn-inline" id="voiceSearchBtn" title="Ask where an item is" aria-label="Voice search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="voice-status" id="voiceStatus"></div>
+
+      <!-- Live Search Results (only shown while searching) -->
+      <div class="home-results" id="homeResults">
+        <div class="section-label">
+          <span>Search Results</span>
+          <button type="button" class="clear-search-link" id="clearSearchBtn">Clear</button>
+        </div>
+        <div class="list" id="searchResultList"></div>
+      </div>
+
+      <!-- Add / Update Form -->
+      <form class="card" id="itemForm">
+        <div class="card-title" id="formTitle">Log an item</div>
+        <div class="form-grid">
+          <input
+            type="text"
+            id="itemName"
+            placeholder="Item (e.g. Tickets, Spare Keys)"
+            required
+            autocomplete="off"
+          />
+          <div class="row">
+            <input
+              type="text"
+              id="itemRoom"
+              placeholder="Room (e.g. Living Room)"
+              required
+              list="roomSuggestions"
+              autocomplete="off"
+            />
+            <input
+              type="text"
+              id="itemSpot"
+              placeholder="Spot (e.g. Top Drawer)"
+              required
+              autocomplete="off"
+            />
+          </div>
+          <datalist id="roomSuggestions"></datalist>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary" id="submitBtn">Save Item</button>
+            <button type="button" class="btn-voice" id="voiceLogBtn" title="Log item by voice">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+              Voice Log
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="quick-summary" id="quickSummaryBtn">
+        <span id="quickSummaryText">No items logged yet</span>
+        <span class="arrow">View all &rsaquo;</span>
+      </div>
+    </section>
+
+    <!-- MY ITEMS VIEW -->
+    <section id="itemsView" class="view-section">
+      <div class="filters" id="roomFilters"></div>
+      <div class="list" id="itemList"></div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="settingsView" class="view-section">
+      <div class="settings-group-title">Appearance</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-desc">Switch between the light and dark theme</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group-title">Voice &amp; Audio</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Spoken Replies</div>
+            <div class="setting-desc">Read out item locations automatically after voice search</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="spokenRepliesToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group-title">Data</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Export Backup</div>
+            <div class="setting-desc">Download your saved items as a JSON file</div>
+          </div>
+          <button type="button" class="btn-secondary" id="exportBtn">Export</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Clear All Items</div>
+            <div class="setting-desc">Permanently remove everything stored in FindIt</div>
+          </div>
+          <button type="button" class="btn-danger-outline" id="clearAllBtn">Clear</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3-Tab Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="homeView">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"></path>
+        </svg>
+        Home
+      </button>
+      <button type="button" class="nav-item" data-tab="itemsView">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        My Items
+      </button>
+      <button type="button" class="nav-item" data-tab="settingsView">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Settings
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    const STORAGE_KEY = 'safe_place_items_v1';
+    const SETTINGS_KEY = 'findit_settings_v1';
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let settings = {
+      darkMode: false,
+      spokenReplies: true,
+      ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
+    };
+
+    let activeRoom = 'All';
+    let editingId = null;
+
+    const themeColorMeta = document.getElementById('themeColorMeta');
+    const navBtns = document.querySelectorAll('.nav-item');
+    const viewSections = document.querySelectorAll('.view-section');
+    const itemForm = document.getElementById('itemForm');
+    const formTitle = document.getElementById('formTitle');
+    const itemNameInput = document.getElementById('itemName');
+    const itemRoomInput = document.getElementById('itemRoom');
+    const itemSpotInput = document.getElementById('itemSpot');
+    const submitBtn = document.getElementById('submitBtn');
+    const searchInput = document.getElementById('searchInput');
+    const homeResults = document.getElementById('homeResults');
+    const searchResultList = document.getElementById('searchResultList');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const quickSummaryBtn = document.getElementById('quickSummaryBtn');
+    const quickSummaryText = document.getElementById('quickSummaryText');
+    const itemList = document.getElementById('itemList');
+    const roomFilters = document.getElementById('roomFilters');
+    const roomSuggestions = document.getElementById('roomSuggestions');
+    const itemCount = document.getElementById('itemCount');
+    const toast = document.getElementById('toast');
+    const voiceSearchBtn = document.getElementById('voiceSearchBtn');
+    const voiceLogBtn = document.getElementById('voiceLogBtn');
+    const voiceStatus = document.getElementById('voiceStatus');
+
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const spokenRepliesToggle = document.getElementById('spokenRepliesToggle');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    function switchTab(targetId) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === targetId));
+      viewSections.forEach(sec => sec.classList.toggle('active', sec.id === targetId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    quickSummaryBtn.addEventListener('click', () => switchTab('itemsView'));
+
+    function applySettings() {
+      document.documentElement.setAttribute('data-theme', settings.darkMode ? 'dark' : 'light');
+      themeColorMeta.setAttribute('content', settings.darkMode ? '#0b1120' : '#0f172a');
+      darkModeToggle.checked = settings.darkMode;
+      spokenRepliesToggle.checked = settings.spokenReplies;
+    }
+
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setVoiceStatus(msg, show = true) {
+      voiceStatus.textContent = msg;
+      voiceStatus.classList.toggle('visible', show);
+    }
+
+    function titleCase(str) {
+      return str.trim().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function speakText(text, force = false) {
+      if (!force && !settings.spokenReplies) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-GB';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    darkModeToggle.addEventListener('change', (e) => {
+      settings.darkMode = e.target.checked;
+      applySettings();
+      saveSettings();
+    });
+
+    spokenRepliesToggle.addEventListener('change', (e) => {
+      settings.spokenReplies = e.target.checked;
+      saveSettings();
+      showToast(settings.spokenReplies ? 'Spoken replies on' : 'Spoken replies off');
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'findit-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (items.length === 0) return;
+      if (!confirm('Delete all saved items from FindIt? This cannot be undone.')) return;
+      items = [];
+      saveToStorage();
+      render();
+      showToast('All items cleared');
+    });
+
+    function formatRelativeTime(timestamp) {
+      const diffMs = Date.now() - timestamp;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 30) return `${diffDays}d ago`;
+      return new Date(timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function itemCardHtml(item) {
+      return `
+        <div class="item-card">
+          <div class="item-info">
+            <div class="item-name">${escapeHtml(item.name)}</div>
+            <div class="item-location">
+              <span class="spot-pill">${escapeHtml(item.spot)}</span>
+              <span>&middot; ${escapeHtml(item.room)}</span>
+            </div>
+            <div class="item-meta">Updated ${formatRelativeTime(item.updatedAt)}</div>
+          </div>
+          <div class="item-actions">
+            <button class="icon-btn speak" title="Speak location" aria-label="Speak location" onclick="speakItem('${item.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" title="Edit" aria-label="Edit" onclick="editItem('${item.id}')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn delete" title="Delete" aria-label="Delete" onclick="deleteItem('${item.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getUniqueRooms() {
+      const rooms = new Set(items.map(i => i.room.trim()).filter(Boolean));
+      return ['All', ...Array.from(rooms).sort()];
+    }
+
+    function renderFilters() {
+      const rooms = getUniqueRooms();
+      roomSuggestions.innerHTML = rooms
+        .filter(r => r !== 'All')
+        .map(r => `<option value="${escapeHtml(r)}">`)
+        .join('');
+
+      if (rooms.length <= 1) {
+        roomFilters.innerHTML = '';
+        return;
+      }
+
+      if (!rooms.includes(activeRoom)) activeRoom = 'All';
+
+      roomFilters.innerHTML = rooms
+        .map(room => `
+          <button type="button" class="chip ${activeRoom === room ? 'active' : ''}" data-room="${escapeHtml(room)}">
+            ${escapeHtml(room)}
+          </button>
+        `)
+        .join('');
+
+      roomFilters.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRoom = btn.dataset.room;
+          render();
+        });
+      });
+    }
+
+    function getFilteredItems(queryText, ignoreRoom = false) {
+      const query = (queryText ?? '').trim().toLowerCase();
+      return items
+        .filter(item => {
+          if (!ignoreRoom && activeRoom !== 'All' && item.room.toLowerCase() !== activeRoom.toLowerCase()) {
+            return false;
+          }
+          if (!query) return true;
+          const haystack = `${item.name} ${item.room} ${item.spot}`.toLowerCase();
+          return query.split(/\s+/).every(w => haystack.includes(w));
+        })
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+    }
+
+    function render() {
+      renderFilters();
+      itemCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+      if (items.length === 0) {
+        quickSummaryText.innerHTML = 'No items logged yet';
+      } else {
+        const latest = [...items].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        quickSummaryText.innerHTML = `<strong>${items.length}</strong> saved &middot; Latest: <strong>${escapeHtml(latest.name)}</strong>`;
+      }
+
+      const query = searchInput.value.trim();
+      if (query) {
+        const matches = getFilteredItems(query, true);
+        homeResults.classList.add('visible');
+        searchResultList.innerHTML = matches.length
+          ? matches.map(itemCardHtml).join('')
+          : `<div class="empty-state">No matches found for "${escapeHtml(query)}".</div>`;
+      } else {
+        homeResults.classList.remove('visible');
+        searchResultList.innerHTML = '';
+      }
+
+      const browseList = getFilteredItems('', false);
+      itemList.innerHTML = browseList.length
+        ? browseList.map(itemCardHtml).join('')
+        : `<div class="empty-state">${items.length === 0 ? 'Nothing logged yet. Head to Home to add your first item.' : 'No items in this room.'}</div>`;
+    }
+
+    window.speakItem = function (id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      speakText(`${item.name} is ${item.spot} in ${item.room}.`, true);
+    };
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function startListening(mode) {
+      if (!SpeechRecognition) {
+        setVoiceStatus('Voice recognition is not supported in this browser. Try Chrome or Edge.');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-GB';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const btn = mode === 'search' ? voiceSearchBtn : voiceLogBtn;
+      btn.classList.add('listening');
+      setVoiceStatus(
+        mode === 'search'
+          ? 'Listening... Ask e.g. "Where is my Close House voucher?"'
+          : 'Listening... Say e.g. "My tickets are in the top drawer in Living Room"'
+      );
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        if (mode === 'search') handleVoiceSearch(transcript);
+        else handleVoiceLog(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        setVoiceStatus(`Voice error: ${event.error}. Please try again.`);
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+      };
+
+      recognition.start();
+    }
+
+    function handleVoiceSearch(transcript) {
+      const cleaned = transcript
+        .toLowerCase()
+        .replace(/^(where\s+(is|are|'s|did\s+i\s+put)|find|locate|search\s+for)\s+/i, '')
+        .replace(/\b(my|the|a|an)\b/gi, '')
+        .replace(/[?.!,]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      searchInput.value = cleaned || transcript;
+      render();
+
+      const matches = getFilteredItems(searchInput.value, true);
+      if (matches.length === 1) {
+        const m = matches[0];
+        const reply = `${m.name} is ${m.spot} in ${m.room}.`;
+        setVoiceStatus(`Heard: "${transcript}" — ${reply}`);
+        speakText(reply);
+      } else if (matches.length > 1) {
+        const reply = `Found ${matches.length} items. The most recent is ${matches[0].name}, ${matches[0].spot} in ${matches[0].room}.`;
+        setVoiceStatus(`Heard: "${transcript}" — ${reply}`);
+        speakText(reply);
+      } else {
+        const reply = `I couldn't find anything matching ${cleaned || transcript}.`;
+        setVoiceStatus(`Heard: "${transcript}" — ${reply}`);
+        speakText(reply);
+      }
+    }
+
+    function handleVoiceLog(transcript) {
+      const clean = transcript.replace(/[?.!,]/g, '').trim();
+      const regex = /^(?:my\s+|the\s+)?(.+?)\s+(?:is|are)\s+((?:in|on|under|inside|behind|by|near|at)\s+.+?)\s+(?:in|at)\s+(?:the\s+)?(.+)$/i;
+      const match = clean.match(regex);
+
+      if (match) {
+        itemNameInput.value = titleCase(match[1]);
+        itemSpotInput.value = titleCase(match[2].replace(/^in\s+(?:the\s+)?/i, ''));
+        itemRoomInput.value = titleCase(match[3]);
+        setVoiceStatus(`Heard: "${transcript}" — Check the fields below and tap Save Item.`);
+        return;
+      }
+
+      const simpleRegex = /^(?:my\s+|the\s+)?(.+?)\s+(?:is|are)\s+((?:in|on|under|inside|behind|by|near|at)\s+.+)$/i;
+      const simpleMatch = clean.match(simpleRegex);
+      if (simpleMatch) {
+        itemNameInput.value = titleCase(simpleMatch[1]);
+        itemSpotInput.value = titleCase(simpleMatch[2].replace(/^in\s+(?:the\s+)?/i, ''));
+        setVoiceStatus(`Heard: "${transcript}" — Add the Room and tap Save Item.`);
+        itemRoomInput.focus();
+        return;
+      }
+
+      itemNameInput.value = titleCase(clean);
+      setVoiceStatus(`Heard: "${transcript}" — Fill in Room and Spot, then tap Save.`);
+    }
+
+    voiceSearchBtn.addEventListener('click', () => startListening('search'));
+    voiceLogBtn.addEventListener('click', () => startListening('log'));
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      setVoiceStatus('', false);
+      render();
+    });
+
+    itemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = itemNameInput.value.trim();
+      const room = itemRoomInput.value.trim();
+      const spot = itemSpotInput.value.trim();
+      if (!name || !room || !spot) return;
+
+      if (editingId) {
+        const idx = items.findIndex(i => i.id === editingId);
+        if (idx !== -1) {
+          items[idx] = { ...items[idx], name, room, spot, updatedAt: Date.now() };
+          showToast(`Updated "${name}"`);
+        }
+        editingId = null;
+        formTitle.textContent = 'Log an item';
+        submitBtn.textContent = 'Save Item';
+      } else {
+        const existingIdx = items.findIndex(i => i.name.toLowerCase() === name.toLowerCase());
+        if (existingIdx !== -1) {
+          items[existingIdx] = { ...items[existingIdx], name, room, spot, updatedAt: Date.now() };
+          showToast(`Moved "${name}" to ${spot}`);
+        } else {
+          items.push({
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+            name,
+            room,
+            spot,
+            updatedAt: Date.now()
+          });
+          showToast(`Saved "${name}"`);
+        }
+      }
+
+      saveToStorage();
+      itemForm.reset();
+      setVoiceStatus('', false);
+      render();
+    });
+
+    window.editItem = function (id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      editingId = id;
+      itemNameInput.value = item.name;
+      itemRoomInput.value = item.room;
+      itemSpotInput.value = item.spot;
+      formTitle.textContent = 'Edit item';
+      submitBtn.textContent = 'Update Item';
+      switchTab('homeView');
+      itemNameInput.focus();
+    };
+
+    window.deleteItem = function (id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      items = items.filter(i => i.id !== id);
+      if (editingId === id) {
+        editingId = null;
+        formTitle.textContent = 'Log an item';
+        submitBtn.textContent = 'Save Item';
+        itemForm.reset();
+      }
+      saveToStorage();
+      showToast(`Deleted "${item.name}"`);
+      render();
+    };
+
+    searchInput.addEventListener('input', () => {
+      setVoiceStatus('', false);
+      render();
+    });
+
+    applySettings();
+    render();
+  </script>
+</body>
+</html>
