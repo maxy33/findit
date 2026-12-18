@@ -1,4 +1,4 @@
-const CACHE_NAME = 'findit-cache-v2';
+const CACHE_NAME = 'findit-cache-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,29 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const isHtml =
+    event.request.mode === 'navigate' ||
+    event.request.headers.get('accept')?.includes('text/html') ||
+    event.request.url.endsWith('.html');
+
+  // Network-first for HTML so updates appear automatically without clearing cache
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((res) => res || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for static assets (images, manifest)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
