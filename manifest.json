@@ -1,7 +1,7 @@
 {
   "name": "FindIt — Safe-Place Tracker",
   "short_name": "FindIt",
-  "description": "Log where you put things by voice or text and recall them anytime.",
+  "description": "Log where you put your things by voice or text, and recall them anytime.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
