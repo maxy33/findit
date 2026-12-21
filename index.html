@@ -416,6 +416,36 @@
       color: var(--accent);
     }
 
+    /* Segmented View Mode Toggle (Items / By Location) */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     /* Filter Chips */
     .filters {
       display: flex;
@@ -550,6 +580,92 @@
       background: var(--danger-soft);
       border-color: var(--danger);
       color: var(--danger);
+    }
+
+    /* Location Inventory (Room -> Spot Grouping) */
+    .location-room {
+      margin-bottom: 18px;
+    }
+
+    .location-room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 4px 8px;
+    }
+
+    .location-spot-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .location-spot-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .location-spot-header:hover {
+      background: var(--surface-subtle);
+    }
+
+    .location-spot-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .location-spot-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .location-spot-body {
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .location-spot-body .item-card {
+      padding: 11px 12px;
+      box-shadow: none;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+    }
+
+    .location-spot-group.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .location-spot-group.collapsed .location-spot-body {
+      display: none;
     }
 
     .empty-state {
@@ -827,10 +943,9 @@
         <div class="form-grid">
           <input type="text" id="itemName" placeholder="Item (e.g. Tickets, Spare Keys)" required autocomplete="off" />
           <div class="row">
-            <input type="text" id="itemRoom" placeholder="Room (e.g. Living Room)" required list="roomSuggestions" autocomplete="off" />
-            <input type="text" id="itemSpot" placeholder="Spot (e.g. Top Drawer)" required autocomplete="off" />
+            <input type="text" id="itemRoom" placeholder="Room (e.g. Loft, Living Room)" required autocomplete="off" />
+            <input type="text" id="itemSpot" placeholder="Spot (e.g. Box 1, Top Drawer)" required autocomplete="off" />
           </div>
-          <datalist id="roomSuggestions"></datalist>
 
           <!-- Optional Photo Attachment -->
           <div class="photo-row">
@@ -870,6 +985,10 @@
 
     <!-- MY ITEMS VIEW -->
     <section id="itemsView" class="view-section">
+      <div class="mode-toggle" role="tablist" aria-label="Browse mode">
+        <button type="button" class="mode-btn active" id="modeItemsBtn" data-mode="items">All Items</button>
+        <button type="button" class="mode-btn" id="modeLocationsBtn" data-mode="locations">By Location</button>
+      </div>
       <div class="filters" id="roomFilters"></div>
       <div class="list" id="itemList"></div>
     </section>
@@ -990,6 +1109,8 @@
     };
 
     let activeRoom = 'All';
+    let browseMode = 'items'; // 'items' or 'locations'
+    let collapsedSpots = new Set();
     let editingId = null;
     let currentPhotoData = null;
 
@@ -997,6 +1118,8 @@
     const themeColorMeta = document.getElementById('themeColorMeta');
     const navBtns = document.querySelectorAll('.nav-item');
     const viewSections = document.querySelectorAll('.view-section');
+    const modeItemsBtn = document.getElementById('modeItemsBtn');
+    const modeLocationsBtn = document.getElementById('modeLocationsBtn');
     const itemForm = document.getElementById('itemForm');
     const formTitle = document.getElementById('formTitle');
     const itemNameInput = document.getElementById('itemName');
@@ -1015,7 +1138,6 @@
     const quickSummaryText = document.getElementById('quickSummaryText');
     const itemList = document.getElementById('itemList');
     const roomFilters = document.getElementById('roomFilters');
-    const roomSuggestions = document.getElementById('roomSuggestions');
     const itemCount = document.getElementById('itemCount');
     const toast = document.getElementById('toast');
     const voiceSearchBtn = document.getElementById('voiceSearchBtn');
@@ -1040,6 +1162,22 @@
 
     navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     quickSummaryBtn.addEventListener('click', () => switchTab('itemsView'));
+
+    function setBrowseMode(mode) {
+      browseMode = mode;
+      modeItemsBtn.classList.toggle('active', mode === 'items');
+      modeLocationsBtn.classList.toggle('active', mode === 'locations');
+      render();
+    }
+
+    modeItemsBtn.addEventListener('click', () => setBrowseMode('items'));
+    modeLocationsBtn.addEventListener('click', () => setBrowseMode('locations'));
+
+    window.toggleSpotGroup = function (key) {
+      if (collapsedSpots.has(key)) collapsedSpots.delete(key);
+      else collapsedSpots.add(key);
+      render();
+    };
 
     function applySettings() {
       document.documentElement.setAttribute('data-theme', settings.darkMode ? 'dark' : 'light');
@@ -1087,7 +1225,6 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Compress uploaded photo so it fits nicely in localStorage
     function compressImage(file, maxDim = 640, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1156,7 +1293,6 @@
       lightboxImg.removeAttribute('src');
     };
 
-    // Settings Listeners
     darkModeToggle.addEventListener('change', (e) => {
       settings.darkMode = e.target.checked;
       applySettings();
@@ -1254,10 +1390,16 @@
       }[s]));
     }
 
-    function itemCardHtml(item) {
+    function itemCardHtml(item, compactLocation = false) {
       const thumb = item.photo
         ? `<img src="${item.photo}" class="item-thumb" alt="${escapeHtml(item.name)}" onclick="openLightbox('${item.id}')" />`
         : '';
+      const locationRow = compactLocation
+        ? ''
+        : `<div class="item-location">
+             <span class="spot-pill">${escapeHtml(item.spot)}</span>
+             <span>&middot; ${escapeHtml(item.room)}</span>
+           </div>`;
       const historyLine = item.previous
         ? `<div class="item-history">Previously: ${escapeHtml(item.previous.spot)} &middot; ${escapeHtml(item.previous.room)}</div>`
         : '';
@@ -1267,10 +1409,7 @@
           ${thumb}
           <div class="item-info">
             <div class="item-name">${escapeHtml(item.name)}</div>
-            <div class="item-location">
-              <span class="spot-pill">${escapeHtml(item.spot)}</span>
-              <span>&middot; ${escapeHtml(item.room)}</span>
-            </div>
+            ${locationRow}
             <div class="item-meta">Updated ${formatRelativeTime(item.updatedAt)}</div>
             ${historyLine}
           </div>
@@ -1304,11 +1443,6 @@
 
     function renderFilters() {
       const rooms = getUniqueRooms();
-      roomSuggestions.innerHTML = rooms
-        .filter(r => r !== 'All')
-        .map(r => `<option value="${escapeHtml(r)}">`)
-        .join('');
-
       if (rooms.length <= 1) {
         roomFilters.innerHTML = '';
         return;
@@ -1346,6 +1480,69 @@
         .sort((a, b) => b.updatedAt - a.updatedAt);
     }
 
+    function renderLocationInventory(browseList) {
+      if (browseList.length === 0) {
+        itemList.innerHTML = `<div class="empty-state">${items.length === 0 ? 'Nothing logged yet. Head to Home to add your first item.' : 'No items in this room.'}</div>`;
+        return;
+      }
+
+      // Group by Room -> Spot
+      const roomMap = new Map();
+      browseList.forEach(item => {
+        const roomKey = item.room.trim();
+        const spotKey = item.spot.trim();
+        if (!roomMap.has(roomKey)) roomMap.set(roomKey, new Map());
+        const spotMap = roomMap.get(roomKey);
+        if (!spotMap.has(spotKey)) spotMap.set(spotKey, []);
+        spotMap.get(spotKey).push(item);
+      });
+
+      const sortedRooms = Array.from(roomMap.keys()).sort((a, b) => a.localeCompare(b));
+      let html = '';
+
+      sortedRooms.forEach(room => {
+        const spotMap = roomMap.get(room);
+        const sortedSpots = Array.from(spotMap.keys()).sort((a, b) => a.localeCompare(b));
+        const totalInRoom = sortedSpots.reduce((sum, s) => sum + spotMap.get(s).length, 0);
+
+        html += `<div class="location-room">`;
+        html += `
+          <div class="location-room-header">
+            <span>${escapeHtml(room)}</span>
+            <span>${totalInRoom} ${totalInRoom === 1 ? 'item' : 'items'}</span>
+          </div>
+        `;
+
+        sortedSpots.forEach(spot => {
+          const spotItems = spotMap.get(spot);
+          const groupKey = `${room}__${spot}`.toLowerCase();
+          const safeKey = groupKey.replace(/'/g, "\\'");
+          const isCollapsed = collapsedSpots.has(groupKey);
+
+          html += `
+            <div class="location-spot-group ${isCollapsed ? 'collapsed' : ''}">
+              <button type="button" class="location-spot-header" onclick="toggleSpotGroup('${safeKey}')">
+                <span class="location-spot-title">${escapeHtml(spot)}</span>
+                <span class="location-spot-meta">
+                  <span>${spotItems.length} ${spotItems.length === 1 ? 'item' : 'items'}</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+              <div class="location-spot-body">
+                ${spotItems.map(i => itemCardHtml(i, true)).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      });
+
+      itemList.innerHTML = html;
+    }
+
     function render() {
       renderFilters();
       itemCount.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
@@ -1362,7 +1559,7 @@
         const matches = getFilteredItems(query, true);
         homeResults.classList.add('visible');
         searchResultList.innerHTML = matches.length
-          ? matches.map(itemCardHtml).join('')
+          ? matches.map(i => itemCardHtml(i, false)).join('')
           : `<div class="empty-state">No matches found for "${escapeHtml(query)}".</div>`;
       } else {
         homeResults.classList.remove('visible');
@@ -1370,9 +1567,13 @@
       }
 
       const browseList = getFilteredItems('', false);
-      itemList.innerHTML = browseList.length
-        ? browseList.map(itemCardHtml).join('')
-        : `<div class="empty-state">${items.length === 0 ? 'Nothing logged yet. Head to Home to add your first item.' : 'No items in this room.'}</div>`;
+      if (browseMode === 'locations') {
+        renderLocationInventory(browseList);
+      } else {
+        itemList.innerHTML = browseList.length
+          ? browseList.map(i => itemCardHtml(i, false)).join('')
+          : `<div class="empty-state">${items.length === 0 ? 'Nothing logged yet. Head to Home to add your first item.' : 'No items in this room.'}</div>`;
+      }
     }
 
     function upsertItem(name, room, spot, photo) {
@@ -1595,7 +1796,6 @@
       render();
     });
 
-    // Register Service Worker for offline + full-screen PWA install
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
